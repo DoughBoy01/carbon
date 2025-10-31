@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow public read access to conversion factors
+    match /CarbonCalc/{document} {
+      allow read: if true;  // Allow public read access
+      allow write: if false;  // No write access
+    }
+    
+    // Allow authenticated users to read/write their own emissions data
+    match /emissions/{document} {
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}
